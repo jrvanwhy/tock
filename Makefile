@@ -149,7 +149,8 @@ allboards boards:
 
 .PHONY: allcheck check
 allcheck check:
-	@cargo check $(TOCK_CARGO_FLAGS)
+	@RUSTFLAGS='-Wimplicit_provenance_casts -Zcrate-attr=feature(strict_provenance_lints)'\
+		cargo check $(TOCK_CARGO_FLAGS)
 
 # TODO(https://github.com/tock/tock/issues/5122): Remove `--no-deps` once we
 # have migrated to tock-registers 2.0-dev.
