@@ -67,12 +67,7 @@ impl<T, const C: usize, const Q: usize> DriverMutexComponent<T, C, Q> {
     }
 }
 
-// Reason for the where clause is because Default is only implemented for N <= 32.
-// https://github.com/rust-lang/rust/issues/61415
-impl<T: 'static, const C: usize, const Q: usize> Component for DriverMutexComponent<T, C, Q>
-where
-    [OptionalCell<&'static dyn DriverMutexClient>; C]: Default,
-{
+impl<T: 'static, const C: usize, const Q: usize> Component for DriverMutexComponent<T, C, Q> {
     type StaticInput = (
         &'static mut MaybeUninit<[OptionalCell<&'static dyn DriverMutexClient>; C]>,
         &'static mut MaybeUninit<[MaybeUninit<usize>; Q]>,
@@ -81,7 +76,7 @@ where
     type Output = &'static DriverMutex<T>;
 
     fn finalize(self, s: Self::StaticInput) -> Self::Output {
-        let clients = s.0.write(Default::default());
+        let clients = s.0.write([const { OptionalCell::empty() }; C]);
         let queue_buf = s.1.write([const { MaybeUninit::uninit() }; Q]);
 
         let mutex =
